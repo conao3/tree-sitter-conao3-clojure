@@ -4,8 +4,7 @@
 //! tree-sitter [Parser][], and then use the parser to parse some code:
 //!
 //! ```
-//! let code = r#"
-//! "#;
+//! let code = r##"(map #(re-find #"\d+" %) ["42"])"##;
 //! let mut parser = tree_sitter::Parser::new();
 //! let language = tree_sitter_conao3_clojure::LANGUAGE;
 //! parser
@@ -49,5 +48,19 @@ mod tests {
         parser
             .set_language(&super::LANGUAGE.into())
             .expect("Error loading Conao3Clojure parser");
+    }
+
+    #[test]
+    fn parses_reader_forms_and_literals() {
+        let mut parser = tree_sitter::Parser::new();
+        parser.set_language(&super::LANGUAGE.into()).unwrap();
+
+        let code = r##"[#(re-find #"\d+" %) "quote: \"42\"" 0 1e3 16rff]"##;
+        let tree = parser.parse(code, None).unwrap();
+        assert!(!tree.root_node().has_error());
+        assert_eq!(
+            tree.root_node().to_sexp(),
+            "(source (vector (anonymous_function (symbol) (regex) (symbol)) (string) (number) (number) (number)))"
+        );
     }
 }

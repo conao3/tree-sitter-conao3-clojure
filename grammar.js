@@ -11,13 +11,17 @@ const interpose = (term, separator) => seq(
   repeat(seq(separator, term))
 );
 
+// Keep quotes and escapes in one token so delimiters, commas, and comments
+// inside a string or regular expression do not become separate forms.
+const quotedBody = /([^"\\]|\\[\s\S])*"/;
+
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 module.exports = grammar({
   name: "conao3_clojure",
   extras: $ => [
     /\s/,
-    ',',  // comma is ignoreed in Clojure
+    ',',  // comma is ignored in Clojure
     $.comment,
   ],
 
@@ -29,8 +33,10 @@ module.exports = grammar({
       $.vector,
       $.map,
       $.set,
+      $.anonymous_function,
 
       $.string,
+      $.regex,
       $.number,
       $.symbol,
       $.character,
@@ -48,10 +54,11 @@ module.exports = grammar({
       '}',
     ),
     set: $ => seq('#{', repeat($._form), '}'),
+    anonymous_function: $ => seq('#(', repeat($._form), ')'),
 
     // Symbols begin with a non-numeric character and can contain
-    // alphanumeric characters and *, +, !, -, _, ', ?, <, > and
-    // = (other characters may be allowed eventually).
+    // alphanumeric characters and punctuation including *, +, !, -, _,
+    // ', ?, <, >, =, &, and %. % also starts anonymous-function arguments.
     //
     // '/' has special meaning, it can be used once in the middle
     // of a symbol to separate the namespace from the name,
@@ -70,12 +77,13 @@ module.exports = grammar({
     // ':'s.
 
     symbol: $ => seq(optional($._namespace), $._symbol),
-    _symbol: $ => /[a-zA-Z\*\+!\-_'\?<>=][a-zA-Z0-9\*\+!\-_\?'<>=]*/,
+    _symbol: $ => /[a-zA-Z*+!\-_'?<>=&%][a-zA-Z0-9*+!\-_?'<>=&%]*/,
     _namespace: $ => seq(interpose($._symbol, '.'), '/'),
 
-    // Strings - Enclosed in "double quotes". May span multiple
-    // lines. Standard Java escape characters are supported.
-    string: $ => /"[^"]*"/,
+    // Parse the literal boundary without decoding escape sequences or
+    // validating the regular expression's pattern.
+    string: _ => token(seq('"', quotedBody)),
+    regex: _ => token(seq('#"', quotedBody)),
 
     // Numbers - generally represented as per Java
     //
@@ -94,37 +102,20 @@ module.exports = grammar({
     // Ratios are supported, e.g. 22/7.
     //
     // Symbolic values - ##Inf, ##-Inf, and ##NaN
-    number: $ => {
-      const sign = /[+-]?/;
-      const int = /[1-9][0-9]*/;
-      const binary = /2r[01]+/;
-      const octal = /0[0-7]+/;
-      const hex = /0x[0-9A-Fa-f]+/;
-      const radix = /36r[0-9A-Z]+/;
-      const float = /[0-9]*\.[0-9]+/;
+    number: _ => {
+      const integer = /(?:0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*)[NM]?/;
+      const radix = /(?:[2-9]|[12][0-9]|3[0-6])[rR][0-9a-zA-Z]+[NM]?/;
+      const decimal = /(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?M?/;
+      const scientific = /[0-9]+[eE][+-]?[0-9]+M?/;
       const ratio = /[0-9]+\/[0-9]+/;
-      const symbolic_value = choice('##Inf', '##-Inf', '##NaN');
 
       return choice(
-        token(
-          seq(
-            sign,
-            choice(
-              seq(
-                choice(int, binary, octal, hex, radix),
-                optional(choice('N', 'M')),
-              ),
-              seq(
-                float,
-                optional(seq(choice('e', 'E'), sign, int)),
-                optional('M'),
-              ),
-              ratio,
-            ),
-          ),
-        ),
-        symbolic_value,
-      )
+        // A sign-prefixed numeral may also match the symbol token.
+        token(prec(1, seq(/[+-]?/, choice(integer, radix, decimal, scientific, ratio)))),
+        '##Inf',
+        '##-Inf',
+        '##NaN',
+      );
     },
 
     // Characters - preceded by a backslash: \c. \newline,

@@ -1,0 +1,68 @@
+================================================================================
+Escaped, empty, and multiline strings
+================================================================================
+
+["" "quote: \" ; still in the string"
+ "backslash: \\" "odd run: \\\" here"
+ "multiline
+   text, with ; and ]"
+ "unicode: \u0041"] ; outside the strings
+
+--------------------------------------------------------------------------------
+
+(source
+  (vector (string) (string) (string) (string) (string) (string))
+  (comment))
+
+================================================================================
+Regular expression literals own their contents
+================================================================================
+
+[#"" #"\d+[,;)]" #"say \"hi\"" #"\\"] ; outside the regex
+
+--------------------------------------------------------------------------------
+
+(source
+  (vector (regex) (regex) (regex) (regex))
+  (comment))
+
+================================================================================
+Anonymous function reader literals
+================================================================================
+
+[(map #(inc %) [1 2])
+ #(vector %1 %2 %&)
+ #(apply list %1 ; extra arguments
+         %&)
+ #()
+ (fn [& args] args)]
+
+--------------------------------------------------------------------------------
+
+(source
+  (vector
+    (list (symbol)
+      (anonymous_function (symbol) (symbol))
+      (vector (number) (number)))
+    (anonymous_function (symbol) (symbol) (symbol) (symbol))
+    (anonymous_function (symbol) (symbol) (symbol) (comment) (symbol))
+    (anonymous_function)
+    (list (symbol) (vector (symbol) (symbol)) (symbol))))
+
+================================================================================
+Dispatch prefixes must be adjacent
+:error
+================================================================================
+
+[# ("a")]
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Unterminated regex after an escaped quote
+:error
+================================================================================
+
+#"escaped quote: \"
+
+--------------------------------------------------------------------------------

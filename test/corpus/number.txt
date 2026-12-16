@@ -41,3 +41,34 @@ Symbolic Value
   (number)
   (number)
   (number))
+
+================================================================================
+Zero, trailing decimal points, and exponents
+================================================================================
+
+[0 +0 -0 0N 0M 0x0 0Xf 00 1. -0. 1e3 -4E+0 +0.5e-0M 1.e0 .5 1/2 + - +name -name]
+
+--------------------------------------------------------------------------------
+
+(source
+  (vector
+    (number) (number) (number) (number) (number) (number)
+    (number) (number) (number) (number) (number) (number)
+    (number) (number) (number) (number)
+    (symbol) (symbol) (symbol) (symbol)))
+
+================================================================================
+Radix forms across the supported range
+================================================================================
+
+{:binary 2R101 :ternary 3r12 :base8 +8r52 :hex -16rff :base36 36rzyx}
+
+--------------------------------------------------------------------------------
+
+(source
+  (map
+    (keyword) (number)
+    (keyword) (number)
+    (keyword) (number)
+    (keyword) (number)
+    (keyword) (number)))

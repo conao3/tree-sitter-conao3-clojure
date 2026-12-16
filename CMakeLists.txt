@@ -41,10 +41,17 @@ set_target_properties(tree-sitter-conao3_clojure
                       SOVERSION "${TREE_SITTER_ABI_VERSION}.${PROJECT_VERSION_MAJOR}"
                       DEFINE_SYMBOL "")
 
+include(GNUInstallDirs)
+
+foreach(dir LIBDIR INCLUDEDIR)
+  set(PC_${dir} "${CMAKE_INSTALL_${dir}}")
+  if(NOT IS_ABSOLUTE "${PC_${dir}}")
+    set(PC_${dir} "\${prefix}/${PC_${dir}}")
+  endif()
+endforeach()
+
 configure_file(bindings/c/tree-sitter-conao3_clojure.pc.in
                "${CMAKE_CURRENT_BINARY_DIR}/tree-sitter-conao3_clojure.pc" @ONLY)
-
-include(GNUInstallDirs)
 
 install(FILES bindings/c/tree-sitter-conao3_clojure.h
         DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/tree_sitter")

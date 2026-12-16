@@ -1,27 +1,16 @@
 [
   {
-    "type": "boolean",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "character",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "keyword",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "list",
+    "type": "anonymous_function",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "anonymous_function",
+          "named": true
+        },
         {
           "type": "boolean",
           "named": true
@@ -48,6 +37,88 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "regex",
+          "named": true
+        },
+        {
+          "type": "set",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "symbol",
+          "named": true
+        },
+        {
+          "type": "vector",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "boolean",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "character",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "anonymous_function",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "keyword",
+          "named": true
+        },
+        {
+          "type": "list",
+          "named": true
+        },
+        {
+          "type": "map",
+          "named": true
+        },
+        {
+          "type": "nil",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "regex",
           "named": true
         },
         {
@@ -78,6 +149,10 @@
       "required": false,
       "types": [
         {
+          "type": "anonymous_function",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
@@ -103,6 +178,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "regex",
           "named": true
         },
         {
@@ -138,6 +217,10 @@
       "required": false,
       "types": [
         {
+          "type": "anonymous_function",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
@@ -163,6 +246,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "regex",
           "named": true
         },
         {
@@ -194,6 +281,10 @@
       "required": false,
       "types": [
         {
+          "type": "anonymous_function",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
@@ -219,6 +310,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "regex",
           "named": true
         },
         {
@@ -254,6 +349,10 @@
       "required": false,
       "types": [
         {
+          "type": "anonymous_function",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
@@ -279,6 +378,10 @@
         },
         {
           "type": "number",
+          "named": true
+        },
+        {
+          "type": "regex",
           "named": true
         },
         {
@@ -314,6 +417,10 @@
   },
   {
     "type": "##NaN",
+    "named": false
+  },
+  {
+    "type": "#(",
     "named": false
   },
   {
@@ -379,6 +486,10 @@
   },
   {
     "type": "nil",
+    "named": true
+  },
+  {
+    "type": "regex",
     "named": true
   },
   {
