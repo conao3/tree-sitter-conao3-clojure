@@ -1,4 +1,4 @@
-# Tree-sitter Conao3 Clojure
+# tree-sitter-conao3-clojure
 
 An incremental Tree-sitter grammar for Clojure. The grammar is named
 conao3_clojure, and the generated parser is checked in for the C, Go, Node.js,
