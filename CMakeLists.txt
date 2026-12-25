@@ -9,7 +9,7 @@ project(tree-sitter-conao3_clojure
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
 option(TREE_SITTER_REUSE_ALLOCATOR "Reuse the library allocator" OFF)
 
-set(TREE_SITTER_ABI_VERSION 14 CACHE STRING "Tree-sitter ABI version")
+set(TREE_SITTER_ABI_VERSION 15 CACHE STRING "Tree-sitter ABI version")
 if(NOT ${TREE_SITTER_ABI_VERSION} MATCHES "^[0-9]+$")
     unset(TREE_SITTER_ABI_VERSION CACHE)
     message(FATAL_ERROR "TREE_SITTER_ABI_VERSION must be an integer")
@@ -25,7 +25,7 @@ add_custom_command(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/src/parser.c"
                    COMMENT "Generating parser.c")
 
 add_library(tree-sitter-conao3_clojure src/parser.c)
-if(EXISTS src/scanner.c)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/scanner.c")
   target_sources(tree-sitter-conao3_clojure PRIVATE src/scanner.c)
 endif()
 target_include_directories(tree-sitter-conao3_clojure PRIVATE src)

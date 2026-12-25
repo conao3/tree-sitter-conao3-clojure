@@ -6,9 +6,11 @@
 
 // https://clojure.org/reference/reader
 
-const interpose = (term, separator) => seq(
-  term,
-  repeat(seq(separator, term))
+// A symbol or keyword name, including any dots. A leading dot must not be
+// followed by a digit, which would make it a number.
+const symbolName = choice(
+  /[a-zA-Z*+!\-_'?<>=&%$|\p{L}][a-zA-Z0-9*+!\-_?'<>=&%$|#.\p{L}\p{M}\p{N}]*/,
+  /\.[a-zA-Z*+!\-_'?<>=&%$|.\p{L}][a-zA-Z0-9*+!\-_?'<>=&%$|#.\p{L}\p{M}\p{N}]*/,
 );
 
 // Keep quotes and escapes in one token so delimiters, commas, and comments
@@ -58,7 +60,9 @@ module.exports = grammar({
 
     // Symbols begin with a non-numeric character and can contain
     // alphanumeric characters and punctuation including *, +, !, -, _,
-    // ', ?, <, >, =, &, and %. % also starts anonymous-function arguments.
+    // ', ?, <, >, =, &, %, $, and |, or any Unicode letter. # is allowed
+    // after the first character, as in auto-gensyms. % also starts
+    // anonymous-function arguments.
     //
     // '/' has special meaning, it can be used once in the middle
     // of a symbol to separate the namespace from the name,
@@ -76,9 +80,24 @@ module.exports = grammar({
     // Clojure. A symbol can contain one or more non-repeating
     // ':'s.
 
-    symbol: $ => seq(optional($._namespace), $._symbol),
-    _symbol: $ => /[a-zA-Z*+!\-_'?<>=&%][a-zA-Z0-9*+!\-_?'<>=&%]*/,
-    _namespace: $ => seq(interpose($._symbol, '.'), '/'),
+    // Leading and trailing dots are accepted for interop forms such as
+    // .method, .-field, and Constructor. in calls.
+    //
+    // Immediate tokens keep whitespace, commas, and comments from joining
+    // separate forms into one symbol or keyword. A standalone name has a
+    // higher precedence than an immediate one so that error recovery after an
+    // unsupported prefix still produces a symbol.
+    symbol: $ => choice(
+      '/',
+      '.',
+      seq($._symbol, optional($._qualified_name)),
+    ),
+    _symbol: _ => token(prec(1, symbolName)),
+    _immediate_name: _ => token.immediate(symbolName),
+    _qualified_name: $ => seq(
+      token.immediate('/'),
+      choice($._immediate_name, token.immediate('/')),
+    ),
 
     // Parse the literal boundary without decoding escape sequences or
     // validating the regular expression's pattern.
@@ -111,7 +130,7 @@ module.exports = grammar({
 
       return choice(
         // A sign-prefixed numeral may also match the symbol token.
-        token(prec(1, seq(/[+-]?/, choice(integer, radix, decimal, scientific, ratio)))),
+        token(prec(2, seq(/[+-]?/, choice(integer, radix, decimal, scientific, ratio)))),
         '##Inf',
         '##-Inf',
         '##NaN',
@@ -137,10 +156,10 @@ module.exports = grammar({
 
     // nil Means 'nothing/no-value'- represents Java null and
     // tests logical false
-    nil: $ => 'nil',
+    nil: _ => token(prec(1, 'nil')),
 
     // Booleans - true and false
-    boolean: $ => choice('true', 'false'),
+    boolean: _ => choice(token(prec(1, 'true')), token(prec(1, 'false'))),
 
     // Keywords - Keywords are like symbols, except:
     //
@@ -159,7 +178,7 @@ module.exports = grammar({
     // resolved using aliases in the current namespace. In a
     // namespace where x is aliased to example, ::x/foo resolves
     // to :example/foo.
-    keyword: $ => seq(/::?/, optional($._namespace), $._symbol),
+    keyword: $ => seq(/::?/, $._immediate_name, optional($._qualified_name)),
 
     // comments
     comment: $ => /;.*/,

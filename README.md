@@ -18,6 +18,15 @@ function and a vector of strings:
 The anonymous function is an anonymous_function node, its pattern is a regex
 node, and argument placeholders such as %, %1, and %& are symbol nodes.
 
+Symbols and keywords may contain dots and Unicode letters, so clojure.core,
+java.util.BitSet, .method, Constructor., and x# are each one symbol node. The
+namespace separator and the keyword colon must be adjacent to the name.
+
+Quote, deref, syntax-quote, unquote, metadata, var-quote, discard, tagged
+literal, and reader conditional forms have no dedicated nodes. A leading quote
+character is read as part of a symbol, and the other prefixes produce ERROR
+nodes.
+
 Numeric forms including 0, 1., 1e3, and 16rff use the existing number node.
 This is a structural parser, not a Clojure runtime: it does not compile regex
 patterns, resolve aliases, validate each radix digit, decode escapes, or check
@@ -25,12 +34,13 @@ reader semantics such as nested anonymous functions.
 
 ## Build and test
 
-With Node.js, a C compiler, and the Tree-sitter CLI installed, run these commands
-from the repository root:
+With Node.js and a C/C++ toolchain installed, run these commands from the
+repository root:
 
-    tree-sitter generate --abi 15
-    tree-sitter test
-    tree-sitter parse example.clj
+    npm ci
+    npx tree-sitter generate --abi 15
+    npx tree-sitter test
+    npx tree-sitter parse example.clj
 
 Regenerate the checked-in files in src/ when editing grammar.js. Use
 tree-sitter test to run the local corpus, or make TS=/path/to/tree-sitter test
@@ -43,6 +53,9 @@ and pkg-config metadata under a chosen prefix, run:
 
 The pkg-config name is tree-sitter-conao3_clojure. The generated parser uses
 ABI 15, so use a Tree-sitter runtime that supports that ABI.
+
+To test the Node.js binding, run npm test after npm ci. Rebuild the binding with
+npx node-gyp rebuild when src/parser.c changes.
 
 To test the Rust and Go bindings without network access once dependencies
 are cached, run:

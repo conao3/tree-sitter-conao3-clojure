@@ -18,9 +18,6 @@ let package = Package(
                 "src/parser.c",
                 // NOTE: if your language has an external scanner, add it here.
             ],
-            resources: [
-                .copy("queries")
-            ],
             publicHeadersPath: "bindings/swift",
             cSettings: [.headerSearchPath("src")]
         ),

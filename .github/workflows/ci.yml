@@ -28,8 +28,14 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
-      - name: Install Tree-sitter CLI
-        run: npm install --global tree-sitter-cli@0.27.3
+      - name: Install Node dependencies and build the Node binding
+        run: npm ci
+      - name: Add the pinned Tree-sitter CLI to PATH
+        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check generated parser
+        run: |
+          tree-sitter generate --abi 15
+          git diff --exit-code -- src
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Lint Rust
@@ -38,5 +44,26 @@ jobs:
         run: cargo test --locked
       - name: Test parser corpus
         run: make test
+      - name: Test Node binding
+        run: npm test
+      - name: Test Go binding
+        run: go test ./...
+      - name: Test Python binding from a source distribution
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install build
+          "$RUNNER_TEMP/venv/bin/python" -m build --outdir "$RUNNER_TEMP/dist"
+          "$RUNNER_TEMP/venv/bin/pip" install tree-sitter~=0.27.0 "$RUNNER_TEMP"/dist/*.whl
+          "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s bindings/python/tests
       - name: Build C library
         run: make
+      - name: Build C library with CMake
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/cmake"
+          cmake --build "$RUNNER_TEMP/cmake"
+      - name: Check that Make and CMake produce the same soname
+        run: |
+          soname() { readelf -d "$1" | sed -n 's/.*soname: //p'; }
+          make_soname="$(soname libtree-sitter-conao3_clojure.so)"
+          test -n "$make_soname"
+          test "$make_soname" = "$(soname "$RUNNER_TEMP/cmake/libtree-sitter-conao3_clojure.so")"

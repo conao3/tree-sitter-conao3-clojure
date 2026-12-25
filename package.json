@@ -1,4 +1,24 @@
 {
+  "name": "tree-sitter-conao3-clojure",
+  "version": "0.1.0",
+  "description": "Conao3 Clojure parser",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conao3/tree-sitter-conao3-clojure.git"
+  },
+  "main": "bindings/node",
+  "types": "bindings/node",
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "binding.gyp",
+    "bindings/node/*",
+    "src/**/*.{c,h,json}"
+  ],
+  "scripts": {
+    "test": "node --test bindings/node/binding_test.js"
+  },
   "devDependencies": {
     "tree-sitter": "^0.25.1",
     "tree-sitter-cli": "^0.27.3"

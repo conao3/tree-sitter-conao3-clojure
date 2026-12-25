@@ -16,6 +16,7 @@ _obj/
 .venv/
 dist/
 *.egg-info
+__pycache__/
 *.whl
 
 # C artifacts
