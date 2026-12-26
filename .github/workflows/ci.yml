@@ -13,7 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CARGO_BUILD_JOBS: "2"
   RUST_TEST_THREADS: "2"
 
 jobs:
@@ -28,6 +27,16 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
+      # Go does not track the C sources that binding.go includes from src, so
+      # they must be part of the cache key.
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.mod
+            go.sum
+            bindings/go/**
+            src/**
       - name: Install Node dependencies and build the Node binding
         run: npm ci
       - name: Add the pinned Tree-sitter CLI to PATH

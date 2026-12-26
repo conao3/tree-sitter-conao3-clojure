@@ -7,13 +7,6 @@ import (
 	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
 
-func TestCanLoadGrammar(t *testing.T) {
-	language := tree_sitter.NewLanguage(tree_sitter_conao3_clojure.Language())
-	if language == nil {
-		t.Errorf("Error loading Conao3Clojure grammar")
-	}
-}
-
 func TestParsesReaderLiterals(t *testing.T) {
 	parser := tree_sitter.NewParser()
 	defer parser.Close()

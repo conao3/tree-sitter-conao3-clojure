@@ -92,3 +92,17 @@ Simple Set
     (symbol)
     (symbol)
     (symbol)))
+
+================================================================================
+Namespaced maps with and without an alias
+================================================================================
+
+[#::{:a 1} #::foo{:a 1} #:foo{:a 1}]
+
+--------------------------------------------------------------------------------
+
+(source
+  (vector
+    (map (keyword) (number))
+    (map (keyword) (keyword) (number))
+    (map (keyword) (keyword) (number))))

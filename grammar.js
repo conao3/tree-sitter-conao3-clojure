@@ -6,12 +6,22 @@
 
 // https://clojure.org/reference/reader
 
+// The rest of a name after its first characters. A colon must be followed by
+// another name character, so it can neither repeat nor end the name.
+const nameRest = /(:?[a-zA-Z0-9*+!\-_?'<>=&%$|#.\p{L}\p{M}\p{N}])*/;
+
 // A symbol or keyword name, including any dots. A leading dot must not be
 // followed by a digit, which would make it a number.
-const symbolName = choice(
-  /[a-zA-Z*+!\-_'?<>=&%$|\p{L}][a-zA-Z0-9*+!\-_?'<>=&%$|#.\p{L}\p{M}\p{N}]*/,
-  /\.[a-zA-Z*+!\-_'?<>=&%$|.\p{L}][a-zA-Z0-9*+!\-_?'<>=&%$|#.\p{L}\p{M}\p{N}]*/,
+const symbolName = seq(
+  choice(
+    /[a-zA-Z*+!\-_'?<>=&%$|\p{L}]/,
+    /\.[a-zA-Z*+!\-_'?<>=&%$|.\p{L}]/,
+  ),
+  nameRest,
 );
+
+// Used by keywords and by namespaced maps such as #::{:a 1}.
+const autoResolve = /::/;
 
 // Keep quotes and escapes in one token so delimiters, commas, and comments
 // inside a string or regular expression do not become separate forms.
@@ -50,7 +60,7 @@ module.exports = grammar({
     list: $ => seq('(', repeat($._form), ')'),
     vector: $ => seq('[', repeat($._form), ']'),
     map: $ => seq(
-      optional(seq('#', $.keyword)),
+      optional(seq('#', choice($.keyword, autoResolve))),
       '{',
       repeat(seq($._form, $._form)),
       '}',
@@ -90,7 +100,7 @@ module.exports = grammar({
     symbol: $ => choice(
       '/',
       '.',
-      seq($._symbol, optional($._qualified_name)),
+      seq($._symbol, optional(choice($._qualified_name, $._array_dimension))),
     ),
     _symbol: _ => token(prec(1, symbolName)),
     _immediate_name: _ => token.immediate(symbolName),
@@ -98,6 +108,8 @@ module.exports = grammar({
       token.immediate('/'),
       choice($._immediate_name, token.immediate('/')),
     ),
+    // Array class symbols such as String/1 have one digit from 1 to 9.
+    _array_dimension: _ => seq(token.immediate('/'), token.immediate(/[1-9]/)),
 
     // Parse the literal boundary without decoding escape sequences or
     // validating the regular expression's pattern.
@@ -150,7 +162,7 @@ module.exports = grammar({
       '\\backspace',
       '\\return',
       /\\u[0-9a-fA-F]{4}/,        // Unicode characters
-      /\\o[0-7]{3}/,              // Octal characters
+      /\\o[0-7]{1,3}/,            // Octal characters
       /\\./                       // Single character
     ),
 
@@ -178,9 +190,16 @@ module.exports = grammar({
     // resolved using aliases in the current namespace. In a
     // namespace where x is aliased to example, ::x/foo resolves
     // to :example/foo.
-    keyword: $ => seq(/::?/, $._immediate_name, optional($._qualified_name)),
+    //
+    // Unlike a symbol, a keyword can have a digit right after its colons, but
+    // not right after the namespace separator.
+    keyword: $ => seq(
+      choice(/:/, autoResolve),
+      choice($._immediate_name, token.immediate(seq(/[0-9]/, nameRest))),
+      optional($._qualified_name),
+    ),
 
     // comments
-    comment: $ => /;.*/,
+    comment: $ => /(;|#!).*/,
   }
 });
