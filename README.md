@@ -1,68 +1,42 @@
 # tree-sitter-conao3-clojure
 
-An incremental Tree-sitter grammar for Clojure. The grammar is named
-conao3_clojure, and the generated parser is checked in for the C, Go, Node.js,
-Python, Rust, and Swift bindings.
+Editors, linters, and static analysis tools need fast incremental parsing for Clojure reader forms across multiple host languages. `tree-sitter-conao3-clojure` provides the `conao3_clojure` Tree-sitter grammar (ABI 15) with a checked-in generated parser in `src/` and language bindings for C, Go, Node.js, Python, Rust, and Swift.
 
-## Reader forms
+## Quick Start
 
-The source tree contains named nodes for lists, vectors, maps (including
-namespaced maps), sets, comments, keywords, and literals. Strings and regular
-expressions each occupy a single node, including any escaped quotes.
+This grammar is installed directly from GitHub or built from a local checkout. Install Node dependencies, regenerate the ABI 15 parser, and run the corpus tests:
 
-The following source, for example, parses as a list containing an anonymous
-function and a vector of strings:
+```bash
+git clone https://github.com/conao3/tree-sitter-conao3-clojure.git
+cd tree-sitter-conao3-clojure
+npm ci
+npx tree-sitter generate --abi 15
+npx tree-sitter test
+```
 
-    (map #(re-find #"\d+" %) ["value: 42" "quote: \"42\""])
+To build and install the C shared/static library into a custom prefix:
 
-The anonymous function is an anonymous_function node, its pattern is a regex
-node, and argument placeholders such as %, %1, and %& are symbol nodes.
+```bash
+make && make PREFIX="$HOME/.local" install
+```
 
-Symbols and keywords may contain dots and Unicode letters, so clojure.core,
-java.util.BitSet, .method, Constructor., and x# are each one symbol node. The
-namespace separator and the keyword colon must be adjacent to the name.
+## Example
 
-Quote, deref, syntax-quote, unquote, metadata, var-quote, discard, tagged
-literal, and reader conditional forms have no dedicated nodes. A leading quote
-character is read as part of a symbol, and the other prefixes produce ERROR
-nodes.
+Parse a Clojure form from standard input using the Tree-sitter CLI:
 
-Numeric forms including 0, 1., 1e3, and 16rff use the existing number node.
-This is a structural parser, not a Clojure runtime: it does not compile regex
-patterns, resolve aliases, validate each radix digit, decode escapes, or check
-reader semantics such as nested anonymous functions.
+```bash
+printf '(defn greet [name] (str "Hello, " name))\n' | npx tree-sitter parse /dev/stdin
+```
 
-## Build and test
+The CLI prints the incremental syntax tree built by the `conao3_clojure` parser, matching the grammar rules tested by `npx tree-sitter test`.
 
-With Node.js and a C/C++ toolchain installed, run these commands from the
-repository root:
+## Bindings and Layout
 
-    npm ci
-    npx tree-sitter generate --abi 15
-    npx tree-sitter test
-    npx tree-sitter parse example.clj
-
-Regenerate the checked-in files in src/ when editing grammar.js. Use
-tree-sitter test to run the local corpus, or make TS=/path/to/tree-sitter test
-to select a specific CLI executable. The npm lockfile pins the development CLI.
-
-To build the checked-in C parser, run make. To install the C library, header,
-and pkg-config metadata under a chosen prefix, run:
-
-    make PREFIX=/path/to/prefix install
-
-The pkg-config name is tree-sitter-conao3_clojure. The generated parser uses
-ABI 15, so use a Tree-sitter runtime that supports that ABI.
-
-To test the Node.js binding, run npm test after npm ci. Rebuild the binding with
-npx node-gyp rebuild when src/parser.c changes.
-
-To test the Rust and Go bindings without network access once dependencies
-are cached, run:
-
-    cargo test --locked --offline
-    GOPROXY=off GOSUMDB=off go test ./...
+- **Grammar name**: `conao3_clojure` targeting Tree-sitter ABI 15.
+- **Checked-in parser**: pre-generated C parser sources live under `src/` so C consumers can build directly.
+- **Multi-language bindings**: includes binding scaffolding for C, Go, Node.js, Python, Rust, and Swift.
+- **Scope**: provides syntax parsing for Clojure reader forms and includes test corpora (without a `queries/` directory).
 
 ## License
 
-Apache-2.0. See LICENSE.
+Licensed under the [Apache License 2.0](LICENSE).
