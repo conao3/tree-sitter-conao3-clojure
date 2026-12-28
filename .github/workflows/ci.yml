@@ -29,7 +29,7 @@ jobs:
           node-version: "24"
       # Go does not track the C sources that binding.go includes from src, so
       # they must be part of the cache key.
-      - uses: actions/setup-go@v7.0.0
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
           cache-dependency-path: |
